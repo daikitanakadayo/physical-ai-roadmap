@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physical AI ロードマップ | Open Reach Tech</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--surface3:#475569;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;
+}
+body{font-family:-apple-system,'Segoe UI','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ─── HEADER ─── */
+header{background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);border-bottom:1px solid var(--border);padding:20px 28px;position:sticky;top:0;z-index:100}
+.hd-inner{max-width:1200px;margin:0 auto}
+h1{font-size:1.6rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hd-sub{color:var(--muted);font-size:.8rem;margin-top:3px}
+.prog-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.prog-bar{flex:1;height:5px;background:var(--surface2);border-radius:9999px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#6366f1,#38bdf8);border-radius:9999px;transition:width .4s}
+.prog-txt{font-size:.75rem;color:var(--muted);white-space:nowrap;min-width:80px;text-align:right}
+
+/* ─── LAYOUT ─── */
+.layout{max-width:1200px;margin:0 auto;padding:28px 20px;display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* ─── ROADMAP ─── */
+.roadmap{display:flex;flex-direction:column;gap:0}
+.connector{display:flex;justify-content:center;align-items:center;height:44px;position:relative}
+.connector::before{content:'';position:absolute;left:50%;transform:translateX(-50%);width:2px;height:100%;background:linear-gradient(to bottom,var(--border),transparent)}
+.conn-label{position:relative;z-index:1;background:var(--surface2);border:1px solid var(--border);border-radius:9999px;padding:3px 10px;font-size:.7rem;color:var(--muted)}
+
+/* ─── SECTION CARD ─── */
+.sec{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);transition:box-shadow .2s,border-color .2s}
+.sec.active{border-color:var(--sec-color);box-shadow:0 0 0 1px var(--sec-color)}
+.sec-hd{padding:14px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.sec-num{font-size:.65rem;font-weight:700;color:var(--muted);background:var(--surface2);padding:2px 7px;border-radius:6px;letter-spacing:.05em}
+.sec-icon{font-size:1.1rem}
+.sec-ttl{font-size:.95rem;font-weight:700;color:var(--sec-color)}
+.sec-desc{font-size:.75rem;color:var(--muted);margin-top:2px}
+.sec-cnt{margin-left:auto;font-size:.7rem;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:9999px;white-space:nowrap}
+.sec-body{padding:14px 18px;display:flex;flex-wrap:wrap;gap:7px}
+
+/* ─── TERM BADGE ─── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:7px;font-size:.78rem;cursor:pointer;border:1px solid transparent;background:var(--surface2);color:var(--text);transition:all .15s;user-select:none}
+.badge:hover{border-color:var(--sec-color);color:var(--sec-color);transform:translateY(-1px)}
+.badge.done{opacity:.5;text-decoration:line-through}
+.badge.selected{border-color:var(--sec-color);background:color-mix(in srgb,var(--sec-color) 15%,transparent);color:var(--sec-color)}
+.chk{width:13px;height:13px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;transition:all .15s}
+.badge.done .chk{background:currentColor;color:#0f172a}
+.chk::after{content:'✓';opacity:0}
+.badge.done .chk::after{opacity:1}
+
+/* ─── SIDE PANEL ─── */
+.panel{position:sticky;top:92px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;max-height:calc(100vh - 120px);display:flex;flex-direction:column}
+.panel-hd{padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.panel-ttl{font-size:.95rem;font-weight:700}
+.panel-sub{font-size:.75rem;color:var(--muted);margin-top:3px}
+.panel-body{flex:1;overflow-y:auto;padding:14px 18px}
+.panel-body::-webkit-scrollbar{width:4px}
+.panel-body::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:9999px}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+.empty-ic{font-size:2.5rem;margin-bottom:12px}
+.empty-tx{font-size:.85rem;line-height:1.6}
+.def-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.def-item:last-child{border-bottom:none}
+.def-name{font-size:.87rem;font-weight:700;margin-bottom:5px;color:var(--panel-color,var(--text))}
+.def-txt{font-size:.8rem;color:var(--muted);line-height:1.7}
+
+/* ─── PANEL ACTIONS ─── */
+.panel-actions{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.btn{padding:7px 14px;border-radius:8px;font-size:.78rem;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text);transition:all .15s}
+.btn:hover{border-color:var(--panel-color,#6366f1);color:var(--panel-color,#6366f1)}
+.btn-primary{background:var(--panel-color,#6366f1);color:#fff;border-color:transparent}
+.btn-primary:hover{opacity:.85;color:#fff}
+
+/* ─── LEGEND ─── */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:.73rem;color:var(--muted)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* ─── COLOR THEMES ─── */
+.c-indigo{--sec-color:#818cf8}
+.c-blue{--sec-color:#38bdf8}
+.c-green{--sec-color:#4ade80}
+.c-teal{--sec-color:#2dd4bf}
+.c-orange{--sec-color:#fb923c}
+.c-red{--sec-color:#f87171}
+.c-rose{--sec-color:#fb7185}
+.c-purple{--sec-color:#c084fc}
+.c-yellow{--sec-color:#facc15}
+.c-pink{--sec-color:#f472b6}
+.c-amber{--sec-color:#f59e0b}
+.c-slate{--sec-color:#94a3b8}
+
+.sec-hd{background:color-mix(in srgb,var(--sec-color) 8%,transparent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-inner">
+    <h1>🤖 Physical AI ロードマップ</h1>
+    <div class="hd-sub">Open Reach Tech 用語集 — 全12ステージ・354語</div>
+    <div class="prog-row">
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <div class="prog-txt" id="progTxt">0 / 354 語学習済み</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="roadmap" id="roadmap"></div>
+  <div class="panel" id="panel">
+    <div class="panel-hd">
+      <div class="panel-ttl" id="panelTitle">用語の説明</div>
+      <div class="panel-sub" id="panelSub">バッジをクリックして用語を確認</div>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="empty">
+        <div class="empty-ic">👈</div>
+        <div class="empty-tx">左のロードマップから<br>バッジをクリックすると<br>用語の定義が表示されます</div>
+      </div>
+    </div>
+    <div class="panel-actions" id="panelActions" style="display:none">
+      <button class="btn btn-primary" id="btnMarkAll">このセクション全て完了</button>
+      <button class="btn" id="btnClear">リセット</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id:'s01',num:'01',title:'Physical AI 概念',icon:'🌐',color:'indigo',
+    desc:'Physical AIとは何か ─ 全体像と核心概念',
+    items:[
+      {id:'physical-ai',n:'Physical AI（フィジカルAI）',d:'AIが物理世界に作用するロボット・自律システム全般の総称'},
+      {id:'embodied-ai',n:'Embodied AI（身体性AI）',d:'身体を持ち環境と物理的に相互作用するAIシステム'},
+      {id:'cerebral',n:'大脳系・小脳系',d:'ヒューマノイド制御における高次タスク計画（大脳系）と低次運動制御（小脳系）の階層構造'},
+      {id:'cps',n:'Cyber-Physical System（CPS）',d:'計算・通信システムと物理プロセスを統合したシステム'},
+      {id:'digital-twin',n:'Digital Twin（デジタルツイン）',d:'実機と同期した仮想モデル。状態監視や予測に使用'},
+      {id:'sim2real-concept',n:'Sim-to-Real（Sim2Real）',d:'シミュレータで学習したポリシーを実機に転移すること'},
+      {id:'sim2sim',n:'Sim-to-Sim',d:'異なるシミュレータ間でポリシーを転移すること'},
+      {id:'reality-gap',n:'Reality Gap（リアリティギャップ）',d:'シミュレーションと実世界の物理特性の差異'},
+      {id:'sys-id',n:'システム同定（System Identification）',d:'実機データからロボットの動力学モデルパラメータを推定する手法'},
+      {id:'foundation-model-r',n:'Foundation Model for Robotics',d:'大規模データで事前学習したロボット向け汎用モデル'},
+      {id:'world-model',n:'World Model',d:'環境の動力学を内部的にモデル化したニューラルネットワーク'},
+    ]
+  },
+  {
+    id:'s02',num:'02',title:'深層学習基礎',icon:'🧠',color:'blue',
+    desc:'ニューラルネットワークと最適化の基本',
+    items:[
+      {id:'nn',n:'ニューラルネットワーク（Neural Network）',d:'多数のニューロン（線形変換＋活性化関数）を連結した関数近似器'},
+      {id:'mlp',n:'MLP（多層パーセプトロン）',d:'全結合層のみで構成されるシンプルなNN。ロボットRLのポリシーに広く使われる'},
+      {id:'activation',n:'活性化関数（Activation Function）',d:'ニューロンに非線形性を与える関数（ReLU、ELUなど）'},
+      {id:'batchnorm',n:'バッチ正規化（Batch Normalization）',d:'各層の出力を正規化して学習を安定化する手法'},
+      {id:'dropout',n:'ドロップアウト（Dropout）',d:'学習時にランダムにニューロンを無効化して過学習を防ぐ手法'},
+      {id:'grad-descent',n:'勾配降下法（Gradient Descent）',d:'損失関数の勾配を使ってパラメータを更新する最適化の基本手法'},
+      {id:'backprop',n:'バックプロパゲーション（Backpropagation）',d:'誤差を出力層から入力層へ伝播させて勾配を計算するアルゴリズム'},
+      {id:'overfitting',n:'過学習（Overfitting）',d:'訓練データに過度に適合し汎化性能が低下する現象'},
+    ]
+  },
+  {
+    id:'s03',num:'03',title:'ロボティクス基礎',icon:'🦾',color:'green',
+    desc:'ロボットの構造・運動学・制御・種別',
+    items:[
+      {id:'robot',n:'ロボット（Robot）',d:'センサ・アクチュエータ・制御器を持ち自律的に動作する機械'},
+      {id:'link',n:'リンク（Link）',d:'ロボットの剛体部品。関節で接続される'},
+      {id:'joint',n:'ジョイント（Joint）',d:'リンク間の接続部。回転・直動などの運動を許す'},
+      {id:'actuator',n:'アクチュエータ（Actuator）',d:'電気・油圧などのエネルギーを機械運動に変換する駆動部品'},
+      {id:'end-effector',n:'エンドエフェクタ（End Effector）',d:'ロボットアームの先端に取り付けるグリッパや工具'},
+      {id:'dof',n:'自由度（DOF: Degrees of Freedom）',d:'ロボットが独立して動かせる軸・方向の数'},
+      {id:'torque',n:'トルク（Torque）',d:'回転軸まわりの力の大きさ。単位はN·m'},
+      {id:'gain',n:'ゲイン（Gain）',d:'制御器の入力に対する出力の増幅率。PD制御のKp/Kdなど'},
+      {id:'fk',n:'順運動学（Forward Kinematics）',d:'関節角度から手先位置・姿勢を求める計算'},
+      {id:'ik',n:'逆運動学（Inverse Kinematics）',d:'手先の目標位置・姿勢から関節角度を求める計算'},
+      {id:'jacobian',n:'ヤコビアン（Jacobian）',d:'関節速度と手先速度を関係づける行列'},
+      {id:'pd',n:'PD制御（PD Control）',d:'偏差（P）と偏差の微分（D）で制御入力を決める制御則'},
+      {id:'pid',n:'PID制御',d:'PD制御に積分項（I）を加え、定常偏差を除去できる制御則'},
+      {id:'torque-ctrl',n:'トルク制御（Torque Control）',d:'関節に加えるトルクを直接指令する制御方式'},
+      {id:'impedance',n:'インピーダンス制御（Impedance Control）',d:'力と変位の関係（剛性・粘性）を制御する方式'},
+      {id:'holonomic',n:'ホロノミック / 非ホロノミック拘束',d:'移動の制約が積分可能か否かによる分類'},
+      {id:'legged',n:'多足歩行ロボット（Legged Robot）',d:'脚を使って移動するロボットの総称'},
+      {id:'biped',n:'二足歩行ロボット（Biped）',d:'2本の脚で歩行するロボット'},
+      {id:'quadruped',n:'四足歩行ロボット（Quadruped）',d:'4本の脚で歩行するロボット。Unitree Go2など'},
+      {id:'humanoid',n:'ヒューマノイドロボット（Humanoid）',d:'人間に近い形状（頭・胴・腕・脚）を持つロボット'},
+      {id:'mobile-manip',n:'移動マニピュレータ（Mobile Manipulator）',d:'移動台車にアームを搭載したロボット'},
+      {id:'uav',n:'無人航空機（UAV / Drone）',d:'人が搭乗しない飛行ロボット'},
+      {id:'cobot',n:'協働ロボット（Cobot）',d:'人間と同じ空間で安全に作業することを前提に設計されたロボット'},
+    ]
+  },
+  {
+    id:'s04',num:'04',title:'センシング・知覚',icon:'👁️',color:'teal',
+    desc:'センサ技術・自己位置推定・地図生成',
+    items:[
+      {id:'lidar',n:'LiDAR（ライダー）',d:'レーザーパルスで周囲の3D形状を計測するセンサ'},
+      {id:'rgbd',n:'RGB-D カメラ',d:'カラー画像と深度情報を同時取得できるカメラ'},
+      {id:'imu',n:'IMU（慣性計測装置）',d:'加速度・角速度を計測し姿勢推定に使うセンサ'},
+      {id:'odometry',n:'オドメトリ（Odometry）',d:'車輪・脚の動作量から自己位置を推定する手法'},
+      {id:'heightmap',n:'Height scan / Height map（高さマップ）',d:'ロボット周囲の地形高さをグリッド状に計測したマップ'},
+      {id:'slam',n:'SLAM（Simultaneous Localization and Mapping）',d:'センサデータから自己位置推定と環境地図作成を同時に行う技術'},
+      {id:'pointcloud',n:'点群（Point Cloud）',d:'LiDARやDepthカメラで得られる3D座標の集合'},
+      {id:'force-sensor',n:'力覚センサ / 触覚センサ',d:'接触力・圧力を計測するセンサ'},
+      {id:'proprioception',n:'プロプリオセプション（固有受容感覚）',d:'自身の関節角・速度・姿勢を感知する内部センサ情報'},
+      {id:'exteroception',n:'エクステロセプション（外界センサ）',d:'カメラ・LiDARなど外部環境を感知するセンサ情報'},
+    ]
+  },
+  {
+    id:'s05',num:'05',title:'シミュレーション環境',icon:'🖥️',color:'orange',
+    desc:'物理シミュレーション・Isaac Lab・各種エンジン',
+    items:[
+      {id:'physics-sim',n:'物理シミュレーション',d:'剛体・流体・接触などの物理現象をコンピュータで再現するシステム'},
+      {id:'rigid-body',n:'剛体シミュレーション（Rigid Body Simulation）',d:'変形しない剛体の運動・衝突を計算するシミュレーション'},
+      {id:'articulated',n:'関節シミュレーション（Articulated Body Simulation）',d:'連結した剛体リンクの運動を解くシミュレーション'},
+      {id:'friction-model',n:'摩擦モデル（Friction Model）',d:'接触面間の摩擦力を表現するモデル（Coulombモデルなど）'},
+      {id:'contact-sim',n:'接触シミュレーション（Contact Simulation）',d:'物体間の衝突・接触力を計算するシミュレーション'},
+      {id:'gpu-sim',n:'GPU加速シミュレーション',d:'GPUで数千並列環境を同時実行することでデータ収集を大幅高速化'},
+      {id:'headless',n:'ヘッドレスモード（Headless Mode）',d:'GUIを表示せずバックグラウンドでシミュレータを実行するモード'},
+      {id:'isaac-sim',n:'IsaacSim / Isaac Lab',d:'NVIDIAのGPU加速ロボティクス強化学習プラットフォーム'},
+      {id:'mujoco',n:'MuJoCo',d:'DeepMindが管理する高精度物理エンジン。接触シミュレーションに強い'},
+      {id:'pybullet',n:'PyBullet',d:'BulletエンジンのPythonバインディング。無料で使えるロボット向けシミュレータ'},
+      {id:'gazebo',n:'Gazebo',d:'ROS連携が強いオープンソースのロボットシミュレータ'},
+      {id:'physx',n:'PhysX',d:'NVIDIAの物理エンジン。Isaac SimのバックエンドとしてGPU加速に対応'},
+      {id:'warp',n:'Warp（NVIDIA）',d:'NVIDIAが開発したGPU向けPythonライブラリ。微分可能シミュレーションに対応'},
+      {id:'manager-env',n:'ManagerBasedEnv / DirectEnv',d:'Isaac Labの2種の環境アーキテクチャ。前者はManager群で機能を分離、後者は直接実装'},
+      {id:'scene-cfg',n:'SceneEntityCfg',d:'シーン内のロボット・オブジェクト・センサをConfigクラスで定義する仕組み'},
+      {id:'obs-manager',n:'ObservationManager / RewardManager / TerminationManager',d:'観測・報酬・終了条件をそれぞれ管理するManagerクラス'},
+      {id:'articulation-cfg',n:'ArticulationCfg',d:'関節付きロボットのURDF/USDパス・初期状態・制御パラメータをまとめたConfig'},
+      {id:'event-term',n:'EventTerm（Domain Randomizationのイベント）',d:'リセット時・定期的など条件付きでランダム化を発火させるイベント定義'},
+    ]
+  },
+  {
+    id:'s06',num:'06',title:'強化学習基礎',icon:'🎮',color:'red',
+    desc:'MDP・ポリシー・価値関数・主要アルゴリズム',
+    items:[
+      {id:'rl',n:'強化学習（Reinforcement Learning, RL）',d:'試行錯誤を通じて報酬を最大化するポリシーを学習するフレームワーク'},
+      {id:'agent',n:'エージェント（Agent）',d:'環境と相互作用して学習する主体'},
+      {id:'env',n:'環境（Environment）',d:'エージェントが行動し報酬を受け取る外部システム'},
+      {id:'obs',n:'観測（Observation / Obs）',d:'エージェントが環境から受け取る入力情報'},
+      {id:'action',n:'行動（Action）',d:'エージェントが環境に対して出力する制御信号'},
+      {id:'reward',n:'報酬（Reward）',d:'行動の良し悪しを示すスカラー信号'},
+      {id:'mdp',n:'マルコフ決定過程（MDP）',d:'状態・行動・報酬・遷移確率で定義されるRLの数学的枠組み'},
+      {id:'state-space',n:'状態空間（State Space）',d:'環境が取りうる全状態の集合'},
+      {id:'action-space',n:'行動空間（Action Space）',d:'エージェントが取りうる全行動の集合'},
+      {id:'reward-fn',n:'報酬関数（Reward Function）',d:'状態・行動のペアに報酬値を割り当てる関数'},
+      {id:'policy',n:'ポリシー（Policy）',d:'観測から行動への写像。学習の出力'},
+      {id:'value-fn',n:'価値関数（Value Function）',d:'ある状態から得られる期待累積報酬'},
+      {id:'q-fn',n:'Q関数 / Q値',d:'状態・行動ペアの期待累積報酬'},
+      {id:'episode',n:'エピソード（Episode）',d:'初期状態から終了条件までの一連のステップ'},
+      {id:'discount',n:'割引率（Discount Factor, γ）',d:'将来の報酬をどれだけ割り引くかを決める係数（0〜1）'},
+      {id:'explore',n:'探索と活用（Exploration vs Exploitation）',d:'新しい行動を試すか既知の良い行動を使うかのトレードオフ'},
+      {id:'model-free',n:'モデルフリー RL / モデルベース RL',d:'環境モデルを使わず/使って学習するRLの分類'},
+      {id:'on-off-policy',n:'オンポリシー / オフポリシー',d:'現在のポリシーで集めたデータのみ/過去データも使って学習する分類'},
+      {id:'actor-critic',n:'Actor-Critic',d:'ポリシー（Actor）と価値関数（Critic）を並行して学習するアーキテクチャ'},
+      {id:'gae',n:'GAE（Generalized Advantage Estimation）',d:'バイアス・分散のトレードオフを調整するアドバンテージ推定法'},
+      {id:'bootstrap',n:'Bootstrap / n-step return',d:'n ステップ先までの報酬を使って価値推定を更新する手法'},
+      {id:'ppo',n:'PPO（Proximal Policy Optimization）',d:'クリッピングでポリシー更新幅を制限するオンポリシーRL手法'},
+      {id:'clip',n:'Clipping（PPOのclip ratio）',d:'PPOでポリシー比率の変化量をε以内に制限するトリック'},
+      {id:'entropy-reg',n:'Entropy Regularization',d:'ポリシーのエントロピーを報酬に加えて探索を促す正則化'},
+      {id:'sac',n:'SAC（Soft Actor-Critic）',d:'エントロピー最大化を組み込んだオフポリシーActor-Critic手法'},
+      {id:'ddpg',n:'DDPG（Deep Deterministic Policy Gradient）',d:'連続行動空間向けオフポリシー決定論的ポリシー勾配法'},
+      {id:'td3',n:'TD3（Twin Delayed DDPG）',d:'2つのQ関数とDelayed updateでDDPGを安定化した手法'},
+      {id:'reward-shaping',n:'報酬シェーピング（Reward Shaping）',d:'学習を促進するために報酬関数に追加項を設計する技術'},
+      {id:'curriculum',n:'カリキュラム学習（Curriculum Learning）',d:'簡単なタスクから徐々に難しくして学習を効率化する手法'},
+      {id:'hierarchical-rl',n:'階層的強化学習（Hierarchical RL）',d:'高レベルの目標設定と低レベルの実行を階層化するRL'},
+      {id:'early-term',n:'Early Termination（早期終了）',d:'転倒などの失敗状態を検出してエピソードを打ち切る仕組み'},
+      {id:'inference',n:'推論（Inference）',d:'学習済みモデルを用いて行動を出力するフォワードパス処理'},
+    ]
+  },
+  {
+    id:'s07',num:'07',title:'ロボット向けRL技術・Sim-to-Real',icon:'🔄',color:'rose',
+    desc:'Domain Randomization・特権学習・Sim2Real移行技術',
+    items:[
+      {id:'domain-rand',n:'Domain Randomization（ドメインランダム化）',d:'質量・摩擦などの物理パラメータをランダム変化させてSim2Realギャップを縮める手法'},
+      {id:'rand-schedule',n:'Randomization Schedule（ランダム化スケジュール）',d:'カリキュラムに合わせてランダム化の範囲を段階的に広げるスケジュール'},
+      {id:'domain-adapt',n:'Domain Adaptation',d:'ソースドメインで学習したポリシーをターゲットドメインに適応させる手法'},
+      {id:'privileged-info',n:'特権情報（Privileged Information）',d:'訓練時のみ利用可能で実機では得られない情報（接触力など）'},
+      {id:'privileged-learn',n:'Privileged Learning（特権学習）',d:'訓練時に特権情報を利用してポリシー性能を高める学習手法'},
+      {id:'teacher-student',n:'Teacher-Student学習 / Policy Distillation（ポリシー蒸留）',d:'特権情報を持つTeacherからStudentポリシーを蒸留する手法'},
+      {id:'asym-ac',n:'Asymmetric Actor-Critic（非対称Actor-Critic）',d:'CriticにPrivileged Informationを与えて学習を安定化するアーキテクチャ'},
+      {id:'residual-rl',n:'残差RL（Residual Reinforcement Learning）',d:'ベースコントローラの出力にRLが補正量を加算する構造'},
+      {id:'contact-rich',n:'Contact-Rich Manipulation',d:'多くの接触を伴う組み立て・挿入などのマニピュレーションタスク'},
+      {id:'whole-body-ctrl',n:'Whole-Body Control',d:'胴体・腕・脚を統合して全身で力・運動を最適化する制御'},
+      {id:'locomotion',n:'Locomotion（歩容制御）',d:'脚ロボットが目的地に向かって移動するための運動制御'},
+      {id:'gait',n:'Gait（歩容）',d:'脚の接地・離地パターンの組み合わせ'},
+      {id:'stance-swing',n:'立脚期 / 遊脚期（Stance / Swing）',d:'脚が地面に接触している期間 / 空中を移動している期間'},
+      {id:'trot-gallop',n:'トロット / ギャロップ（Trot / Gallop）',d:'対角線上の脚が同期するトロット、全脚を交互に使うギャロップなどの歩容種別'},
+      {id:'zero-shot',n:'Zero-Shot Transfer',d:'追加学習なしにSimで学習したポリシーを実機に直接適用すること'},
+      {id:'latency-rand',n:'Latency / Delay Randomization',d:'センサ・アクチュエータの遅延をランダム化してSim2Realギャップを縮める'},
+      {id:'action-noise',n:'Action Noise / Observation Noise',d:'行動・観測にランダムノイズを加えてロバスト性を高める手法'},
+      {id:'motor-rand',n:'Motor Strength Randomization',d:'モータの最大トルクをランダム化する'},
+      {id:'mass-rand',n:'Mass / Inertia Randomization',d:'リンクの質量・慣性テンソルをランダム化する'},
+      {id:'friction-rand',n:'Ground Friction Randomization',d:'地面の摩擦係数をランダム化する'},
+      {id:'push-disturb',n:'Push Disturbance（外乱付与）',d:'学習中にロボットへランダムな外力を加えてロバスト性を高める'},
+      {id:'actuator-net',n:'Actuator Net（アクチュエータモデル学習）',d:'実モータの非線形特性をNNで同定する手法'},
+      {id:'phys-param-est',n:'Physical Parameter Estimation',d:'IMUや関節データから実機の物理パラメータをオンラインで推定する手法'},
+      {id:'deploy-pipeline',n:'Deployment Pipeline（実機展開フロー）',d:'学習済みモデルをSimから実機へ移行する一連の手順'},
+      {id:'ctrl-freq',n:'Inference Frequency / Control Frequency（制御周期）',d:'ポリシーが行動を出力する周波数（例: 50Hz）'},
+      {id:'decimation',n:'Decimation（シミュレーション/制御周期比）',d:'シミュレーションのステップ数に対してポリシーを何ステップに1回実行するかの比'},
+    ]
+  },
+  {
+    id:'s08',num:'08',title:'観測・行動・報酬設計',icon:'🎯',color:'purple',
+    desc:'Obs/Action空間の設計と報酬エンジニアリング',
+    items:[
+      {id:'proprio-obs',n:'Proprioceptive Observation（自己状態観測）',d:'関節角・角速度・IMUなど自己の状態を表す観測ベクトル'},
+      {id:'hist-buf',n:'History Buffer / Observation History（過去obs積み上げ）',d:'過去数ステップの観測を結合してRNNなしで時系列情報を扱う手法'},
+      {id:'action-scale',n:'Action Scale / Action Offset',d:'ポリシー出力をスケール・シフトして関節指令値に変換するパラメータ'},
+      {id:'joint-mode',n:'Joint Position Target vs Torque Mode',d:'関節に位置目標を送るモードとトルクを直接送るモードの切り替え'},
+      {id:'pd-target',n:'PD Target（位置目標値）',d:'PD制御への目標関節角度。ポリシーの行動として出力されることが多い'},
+      {id:'default-joint',n:'Default Joint Position',d:'ロボットの初期・中立姿勢における関節角度'},
+      {id:'joint-limit',n:'Soft / Hard Joint Limit',d:'関節可動域の制限。報酬でペナルティを与えるSoft limitと強制停止するHard limit'},
+      {id:'rew-scale',n:'Reward Scale / Reward Weight',d:'各報酬項の大きさを調整するスケーリング係数'},
+      {id:'alive-bonus',n:'Alive Bonus',d:'転倒せずに生き続けていることへの正の報酬'},
+      {id:'term-penalty',n:'Termination Penalty',d:'転倒などの終了条件を満たした際に与える負の報酬'},
+      {id:'tracking-rew',n:'Tracking Reward（速度追従）',d:'指令速度と実際の速度の差を最小化する報酬'},
+      {id:'base-vel',n:'Base Velocity Tracking',d:'ベースリンクの線速度・角速度を指令値に追従させる報酬'},
+      {id:'foot-contact',n:'Foot Contact State（接触状態）',d:'各脚の接地/離地状態を表すバイナリ信号'},
+      {id:'air-time',n:'Feet Air Time / Air Time Reward',d:'各脚の空中滞在時間。自然な歩容を促す報酬として使用'},
+      {id:'stumble',n:'Stumble Penalty',d:'脚が段差などに引っかかった際に与えるペナルティ報酬'},
+      {id:'symmetry',n:'Symmetry Loss / Gait Symmetry',d:'左右対称な歩容を促す損失・報酬'},
+      {id:'reg-rew',n:'Regularization Reward（正則化報酬）',d:'関節加速度やトルクが小さいほど高くなるペナルティ報酬'},
+      {id:'vel-cmd',n:'Velocity Command（速度指令）',d:'ロボットに与える目標線速度・角速度の指令ベクトル'},
+      {id:'stepping-stone',n:'Stepping Stone（足場環境）',d:'不連続な足場を飛び越えるタスク。歩行ポリシーの汎化評価に使用'},
+    ]
+  },
+  {
+    id:'s09',num:'09',title:'学習インフラ・評価・デバッグ',icon:'📊',color:'yellow',
+    desc:'並列学習・ロギング・メトリクス・デバッグ手法',
+    items:[
+      {id:'vec-env',n:'Vectorized Environment（並列環境）',d:'複数の環境インスタンスを同時実行してデータ収集を高速化する仕組み'},
+      {id:'num-envs',n:'Num Envs（並列環境数）',d:'同時実行する環境インスタンスの数'},
+      {id:'rollout-buf',n:'Rollout Buffer / Experience Replay',d:'エージェントの経験（obs, act, rew）を蓄積するバッファ'},
+      {id:'minibatch',n:'Mini-batch / Num mini-batches',d:'収集データをバッチ分割して学習する際の分割数・サイズ'},
+      {id:'lr-sched',n:'Learning Rate Schedule（lr decay）',d:'学習の進行に合わせて学習率を変化させるスケジューラ'},
+      {id:'kl-stop',n:'KL Early Stop',d:'KLダイバージェンスが閾値を超えたらエポックを打ち切る安定化手法'},
+      {id:'losses',n:'Value Loss / Policy Loss / Entropy Loss',d:'Critic・Actor・探索それぞれの損失項'},
+      {id:'grad-clip',n:'Gradient Clipping（grad norm）',d:'勾配ノルムを上限値でクリップして発散を防ぐ手法'},
+      {id:'obs-norm',n:'Observation Normalization / Running Mean Std',d:'観測値を平均0・分散1に正規化するランニング統計'},
+      {id:'checkpoint',n:'Checkpoint / Model Save',d:'学習中のモデル重みを定期的に保存する仕組み'},
+      {id:'tensorboard',n:'TensorBoard / Weights & Biases（WandB）',d:'学習曲線・メトリクスを可視化するロギングツール'},
+      {id:'reward-curve',n:'Reward Curve / Learning Curve',d:'学習ステップに対する報酬の推移グラフ'},
+      {id:'ep-len',n:'Episode Length（エピソード長）',d:'1エピソードあたりのステップ数。転倒しないほど長い'},
+      {id:'fall-rate',n:'Fall Rate / Survival Rate',d:'転倒頻度 / 転倒せずに生き残った割合'},
+      {id:'rollout',n:'Policy Rollout（推論実行）',d:'学習済みポリシーを環境で動かして軌跡を取得すること'},
+      {id:'ablation',n:'Ablation Study',d:'構成要素を一つずつ外して各要素の貢献度を測る実験'},
+      {id:'sample-eff',n:'サンプル効率（Sample Efficiency）',d:'目標性能に達するために必要な環境ステップ数の少なさ'},
+      {id:'convergence',n:'収束（Convergence）',d:'学習曲線が安定してそれ以上改善しなくなる状態'},
+      {id:'robustness',n:'ロバスト性（Robustness）',d:'外乱・パラメータ変動に対してポリシーが安定して動作できる度合い'},
+      {id:'generalization',n:'汎化性能（Generalization）',d:'未見の環境・パラメータへのポリシーの適応能力'},
+      {id:'success-rate',n:'タスク成功率（Success Rate）',d:'規定条件を満たしてタスクを達成したエピソードの割合'},
+      {id:'kl-div',n:'KL ダイバージェンス',d:'更新前後のポリシー分布の差を測る指標。PPOの安定性評価に使用'},
+    ]
+  },
+  {
+    id:'s10',num:'10',title:'高度なAI・模倣学習・計画',icon:'🚀',color:'pink',
+    desc:'模倣学習・VLA・拡散モデル・モーションプランニング',
+    items:[
+      {id:'imitation',n:'模倣学習（Imitation Learning）',d:'専門家デモンストレーションからポリシーを学習するフレームワーク'},
+      {id:'bc',n:'行動クローニング（Behavior Cloning, BC）',d:'デモデータを教師あり学習でそのまま模倣するシンプルな手法'},
+      {id:'offline-rl',n:'オフライン RL（Offline RL）',d:'既存データセットのみを使って環境と直接やり取りせずに学習するRL'},
+      {id:'demo-data',n:'デモンストレーションデータ（Demo Data）',d:'人間や専門コントローラが収集した行動データ'},
+      {id:'vlm',n:'Vision-Language Model（VLM）',d:'画像とテキストを統合して理解・推論するモデル'},
+      {id:'vla',n:'Vision-Language-Action Model（VLA）',d:'VLMにロボットの行動出力を加えたEnd-to-Endモデル'},
+      {id:'llm',n:'Large Language Model（LLM）',d:'大規模テキストで学習した汎用言語モデル'},
+      {id:'diffusion-policy',n:'Diffusion Policy（拡散ポリシー）',d:'拡散モデルを使ってロボットの行動分布をモデル化するポリシー手法'},
+      {id:'flow-matching',n:'Flow Matching',d:'確率的フローを用いてDiffusion Policyより高速に行動を生成する手法'},
+      {id:'tokenization',n:'Tokenization（ロボット行動のトークン化）',d:'ロボットの連続行動をトークン列として表現しLLMで扱える形式にする'},
+      {id:'motion-plan',n:'モーションプランニング（Motion Planning）',d:'障害物を回避しながら目標姿勢・軌道を計算する技術'},
+      {id:'path-plan',n:'パスプランニング（Path Planning）',d:'ロボットが通るべき経路を事前に計算する手法'},
+      {id:'mpc',n:'MPC（Model Predictive Control）',d:'内部モデルを使って有限ホライズンの最適制御入力を繰り返し計算する手法'},
+      {id:'traj-opt',n:'軌道最適化（Trajectory Optimization）',d:'制約下でコストが最小となる関節軌道を求める手法'},
+      {id:'task-plan',n:'タスクプランニング（Task Planning）',d:'高レベルのタスクを実行可能なサブタスク列に分解する手法'},
+      {id:'behavior-tree',n:'Behavior Tree（ビヘイビアツリー）',d:'条件・行動ノードをツリー構造で記述するロボット行動制御フレームワーク'},
+      {id:'fsm',n:'Finite State Machine（有限状態機械）',d:'有限個の状態と遷移条件でロボットの振る舞いを記述するモデル'},
+    ]
+  },
+  {
+    id:'s11',num:'11',title:'ハードウェア・インフラ',icon:'⚙️',color:'amber',
+    desc:'GPU・ROS・アクチュエータ・バッテリー・熱管理・Unitree Go2',
+    items:[
+      {id:'gpu',n:'GPU（NVIDIA、CUDA）',d:'並列演算に特化したプロセッサ。大規模RL学習や物理シミュレーションの必須インフラ'},
+      {id:'nvidia-arch',n:'NVIDIA GPUアーキテクチャ（Hopper / Blackwellなど）',d:'AI計算や物理シミュレーションの処理能力を飛躍的に高めるNVIDIAのGPU設計アーキテクチャ'},
+      {id:'datacenter-gpu',n:'データセンター向けGPU（H100 / B200など）',d:'大規模な基盤モデルの学習や、数万並列の強化学習をサーバー上で実行するための超高性能GPU'},
+      {id:'geforce',n:'GeForce RTX シリーズ（RTX 4090 / RTX 5080など）',d:'研究開発やローカル環境での物理シミュレーション、モデル学習に広く用いられるコンシューマー向けハイエンドGPU'},
+      {id:'edge',n:'Edge Computing（エッジコンピューティング）',d:'センサ近傍のデバイス（ロボット実機側）でリアルタイム推論を行うアーキテクチャ'},
+      {id:'jetson',n:'NVIDIA Jetson シリーズ（Jetson Orin / Nanoなど）',d:'ロボットに直接搭載し、センサ処理やAIモデルのリアルタイム推論を行うための組み込み用エッジAIコンピュータ'},
+      {id:'ros',n:'ROS（Robot Operating System）',d:'ロボット開発の標準ミドルウェア。トピック・サービスベースの通信'},
+      {id:'ros2',n:'ROS 2',d:'DDS通信基盤に刷新されたROSの次世代版。リアルタイム性とセキュリティが向上'},
+      {id:'dds',n:'DDS（Data Distribution Service）',d:'ROS 2が採用するパブリッシュ・サブスクライブ型通信規格'},
+      {id:'urdf',n:'URDF（Unified Robot Description Format）',d:'ROS標準のXMLベースロボット記述形式'},
+      {id:'mjcf',n:'MJCF（MuJoCo XML）',d:'MuJoCo用のXMLベースロボット・シーン記述形式'},
+      {id:'usd',n:'USD / USDZ（Universal Scene Description）',d:'Pixar/NVIDIAが推進する3Dシーン記述フォーマット。Isaac Simで標準使用'},
+      {id:'unitree-sdk',n:'unitree_ros2 / unitree_sdk2',d:'Unitree公式のROS 2対応SDKとC++/Pythonネイティブ通信SDK'},
+      {id:'go2-mode',n:'SDKモード（sport mode / dev mode）',d:'sport modeは内蔵コントローラ使用、dev modeはユーザーが低レベルAPI制御可能'},
+      {id:'go2-urdf',n:'Go2のURDF / USD変換',d:'公式提供のロボット記述ファイルをシミュレータ用フォーマットに変換して使用する手順'},
+      {id:'api-level',n:'Low-level API vs High-level API',d:'各関節トルクを直接制御するAPIと歩行コマンドを送る高レベルAPIの使い分け'},
+      {id:'qdd',n:'QDD（Quasi-Direct Drive / 準ダイレクトドライブ）',d:'低い減速比の減速機と高トルクモーターを組み合わせた駆動方式。高い応答性と逆駆動性を両立し近年の脚式ロボットの主流'},
+      {id:'backdrive',n:'バックドライバビリティ（Backdrivability / 逆駆動性）',d:'出力軸側（外力）からモーターを回すことができる性質。着地時の衝撃を逃がしたり外部からの力を柔らかく受け止めたりできる'},
+      {id:'dd',n:'ダイレクトドライブ（DD: Direct Drive）',d:'減速機を一切使わず、モーターが直接関節を駆動する方式。逆駆動性は最高だが大きなトルクを出すにはモーター自体が重くなる'},
+      {id:'bldc',n:'BLDCモーター（Brushless DC Motor）',d:'ブラシ（接点）を持たないDCモーター。小型・高出力・長寿命でQDDのベースとして広く採用'},
+      {id:'gearbox',n:'減速機（Gearbox / Reducer）',d:'モーターの回転速度を落としてトルクを増幅する機械要素。QDDでは主に遊星歯車などが使われる'},
+      {id:'sea',n:'SEA（Series Elastic Actuator / 直列弾性アクチュエータ）',d:'モーターと出力軸の間に物理的なバネを挟み、衝撃吸収や力制御を行う機構'},
+      {id:'proprio-ctrl',n:'プロプリオセプティブ制御（Proprioceptive Control）',d:'高価な力覚センサを使わず、モーターに流れる電流値から外部の接触力を推定して制御する手法'},
+      {id:'transparency',n:'透明性（Transparency）',d:'アクチュエータの摩擦や慣性が小さく、制御器が意図した力がそのまま環境に伝わり環境からの力も正確に感知できる度合い'},
+      {id:'tethered',n:'テザード / アンテザード（Tethered / Untethered）',d:'電源や通信ケーブルが外部と繋がっている状態 / バッテリーと計算機を内蔵して完全に独立・自律している状態'},
+      {id:'liion',n:'リチウムイオンバッテリー（Li-ion Battery）',d:'高いエネルギー密度を持ち、現在の自律型ロボットの主流となっている二次電池'},
+      {id:'bms',n:'BMS（Battery Management System）',d:'バッテリーの各セルの電圧・電流・温度を監視し、過充電・過放電・過熱を防ぐ安全制御システム'},
+      {id:'c-rate',n:'Cレート（放電レート / C-rate）',d:'バッテリーの充放電の速さを示す指標。ロボットがジャンプやダッシュなど瞬間的に大電力を必要とする場合、高いCレートに対応したバッテリーが必要'},
+      {id:'energy-density',n:'エネルギー密度（Energy Density）',d:'バッテリーの重量または体積あたりに蓄えられるエネルギー量。ロボットの稼働時間と重さのトレードオフを決定する最重要スペック'},
+      {id:'payload',n:'ペイロード（Payload / 可搬重量）',d:'ロボットが自身の重量以外に持ち上げたり運んだりできる荷物の最大重量'},
+      {id:'joule',n:'熱損失（Joule Heating / 銅損）',d:'モーターに大電流を流すことで発生する熱。ロボットが重い姿勢を保持し続ける際などに発生しモーター焼損の原因となる'},
+      {id:'thermal',n:'熱管理システム（Thermal Management System）',d:'ロボット全体の温度を監視し、モーターやGPU、バッテリーの熱を効率的に逃がして性能低下を防ぐ仕組み'},
+      {id:'liquid-cool',n:'液冷 / 水冷システム（Liquid Cooling）',d:'冷却液をチューブで循環させ、モーターや計算機から熱を奪う冷却方式。最新の高出力ヒューマノイドで採用が進む'},
+      {id:'air-cool',n:'空冷（Air Cooling）',d:'ヒートシンクや冷却ファンを使って空気中に熱を逃がす方式。構造がシンプルで軽量だが高負荷時の冷却能力には限界がある'},
+      {id:'throttling',n:'サーマルスロットリング（Thermal Throttling）',d:'モーターやGPUが過熱した際、焼損を防ぐためにシステムが自動的に出力を制限する保護機能'},
+    ]
+  },
+  {
+    id:'s12',num:'12',title:'安全性・産業応用・主要企業',icon:'🏭',color:'slate',
+    desc:'Safe RL・HRI・ロボット応用分野・世界の主要ロボティクス企業',
+    items:[
+      {id:'safety-constraint',n:'安全制約（Safety Constraint）',d:'ロボットが守るべき物理的・倫理的制限条件'},
+      {id:'safe-rl',n:'Safe RL（安全強化学習）',d:'制約付きMDPなどで安全を保証しながら学習するRL'},
+      {id:'constrained-mdp',n:'Constrained MDP（制約付きMDP）',d:'報酬最大化に加えて制約コストの上限を課したMDPの拡張'},
+      {id:'failsafe',n:'フェールセーフ（Fail-Safe）',d:'異常発生時にシステムを安全な状態へ自動移行させる機構'},
+      {id:'hri',n:'人間-ロボット協調（HRI）',d:'人間とロボットが同じ空間・タスクで協調して動作するインタラクション'},
+      {id:'xai',n:'説明可能AI（XAI）',d:'AIの判断根拠を人間が理解できる形で説明する手法・研究分野'},
+      {id:'loco-manip',n:'Whole-Body Loco-Manipulation',d:'歩行しながらアームでマニピュレーションを同時に行う統合制御'},
+      {id:'auto-nav',n:'自律移動（Autonomous Navigation）',d:'センサと地図を使ってロボットが自律的に目的地へ移動する技術'},
+      {id:'grasping',n:'物体把持（Grasping / Manipulation）',d:'ロボットアームで対象物を掴んで操作するタスク全般'},
+      {id:'welding-robot',n:'溶接ロボット',d:'溶接作業を自律的に行うロボット。造船・建設など過酷環境での活用が期待される'},
+      {id:'inspection-robot',n:'検査ロボット',d:'カメラ・センサで構造物の異常を自律的に検出するロボット'},
+      {id:'logistics-robot',n:'物流ロボット',d:'倉庫・配送センターで荷物の搬送・仕分けを行う自律ロボット'},
+      {id:'agri-robot',n:'農業ロボット',d:'収穫・農薬散布・育苗などを自律的に行う農業向けロボット'},
+      {id:'medical-robot',n:'医療ロボット',d:'手術支援・リハビリ・搬送など医療現場で使用されるロボット'},
+      {id:'tesla',n:'Tesla — Optimus（オプティマス）',d:'工場内作業や汎用的なタスクの自動化を目指して開発されているヒューマノイドロボット'},
+      {id:'unitree',n:'Unitree Robotics — Go2 / B2 / H1 / G1',d:'低価格かつ高性能なロボットを多数展開し、Physical AIの研究開発でも広く使われる中国のメーカー'},
+      {id:'boston',n:'Boston Dynamics — Spot / Atlas',d:'極めて高度な運動性能と動的制御技術で世界をリードするロボティクス企業'},
+      {id:'deep-robotics',n:'Deep Robotics — X30 / Jueying（絶影）',d:'過酷な環境でのパトロールや検査に強みを持つ、産業用四足歩行ロボットを展開する企業'},
+      {id:'figure-ai',n:'Figure AI — Figure 01 / Figure 02',d:'OpenAIのAIモデルを統合し、高度な推論・対話能力と身体性を持つ自律型ヒューマノイドを開発する企業'},
+      {id:'agility',n:'Agility Robotics — Digit（ディジット）',d:'物流倉庫などでの荷物運搬に特化した、鳥脚構造が特徴の二足歩行ロボット'},
+      {id:'1x',n:'1X Technologies — EVE / NEO',d:'OpenAIが出資し、人間と同じ空間で安全に稼働することを目指すヒューマノイド開発企業'},
+      {id:'sanctuary',n:'Sanctuary AI — Phoenix（フェニックス）',d:'高度な手先の器用さ（マニピュレーション）と汎用AI制御システムに注力する企業'},
+      {id:'apptronik',n:'Apptronik — Apollo（アポロ）',d:'製造業や物流向けに設計された、人間と協働しやすいデザインの汎用ヒューマノイド'},
+      {id:'fourier',n:'Fourier Intelligence — GR-1',d:'リハビリや医療・介護支援を視野に入れた汎用ヒューマノイドロボットを展開'},
+      {id:'deepmind',n:'Google DeepMind — RT-1 / RT-2 / RT-X',d:'ハードウェアメーカーではないが、ロボット制御用の基盤モデル（VLAモデル）において世界を牽引するAI研究機関'},
+    ]
+  },
+];
+
+// ─── Total term count ───
+const TOTAL = SECTIONS.reduce((a,s)=>a+s.items.length,0);
+
+// ─── State ───
+const KEY = 'physai_done';
+let done = new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
+let activeSection = null;
+
+function save(){localStorage.setItem(KEY,JSON.stringify([...done]))}
+
+function updateProgress(){
+  const pct = Math.round(done.size/TOTAL*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progTxt').textContent = done.size+' / '+TOTAL+' 語学習済み（'+pct+'%）';
+}
+
+// ─── Build roadmap ───
+function buildRoadmap(){
+  const root = document.getElementById('roadmap');
+  const connLabels = ['基礎','構造理解','センシング','学習環境','コアアルゴリズム','応用技術','実装・評価','先端AI','ハードウェア','実機展開','産業応用'];
+
+  SECTIONS.forEach((sec,i)=>{
+    if(i>0){
+      const conn = document.createElement('div');
+      conn.className='connector';
+      conn.innerHTML=`<span class="conn-label">${connLabels[i-1]||'→'}</span>`;
+      root.appendChild(conn);
+    }
+
+    const card = document.createElement('div');
+    card.className=`sec c-${sec.color}`;
+    card.id='sec-'+sec.id;
+
+    const hd = document.createElement('div');
+    hd.className='sec-hd';
+    hd.innerHTML=`
+      <span class="sec-num">${sec.num}</span>
+      <span class="sec-icon">${sec.icon}</span>
+      <div>
+        <div class="sec-ttl">${sec.title}</div>
+        <div class="sec-desc">${sec.desc}</div>
+      </div>
+      <span class="sec-cnt" id="cnt-${sec.id}">0 / ${sec.items.length}</span>
+    `;
+    card.appendChild(hd);
+
+    const body = document.createElement('div');
+    body.className='sec-body';
+
+    sec.items.forEach(item=>{
+      const badge = document.createElement('div');
+      badge.className='badge'+(done.has(item.id)?' done':'');
+      badge.dataset.id=item.id;
+      badge.dataset.sec=sec.id;
+      badge.innerHTML=`<div class="chk"></div>${item.n}`;
+      badge.addEventListener('click',e=>{
+        e.stopPropagation();
+        openPanel(sec,item,badge);
+      });
+      body.appendChild(badge);
+    });
+
+    card.appendChild(body);
+    root.appendChild(card);
+    updateCount(sec);
+  });
+}
+
+function updateCount(sec){
+  const el = document.getElementById('cnt-'+sec.id);
+  if(!el)return;
+  const n = sec.items.filter(it=>done.has(it.id)).length;
+  el.textContent = n+' / '+sec.items.length;
+  const card = document.getElementById('sec-'+sec.id);
+  if(n===sec.items.length && n>0) card.style.opacity='0.7';
+  else card.style.opacity='1';
+}
+
+// ─── Panel ───
+function openPanel(sec, clickedItem, clickedBadge){
+  // Deselect previous
+  document.querySelectorAll('.badge.selected').forEach(b=>b.classList.remove('selected'));
+  clickedBadge.classList.add('selected');
+
+  // Highlight active section
+  document.querySelectorAll('.sec.active').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+sec.id).classList.add('active');
+  activeSection = sec;
+
+  const panel = document.getElementById('panel');
+  panel.style.setProperty('--panel-color', getComputedStyle(document.getElementById('sec-'+sec.id)).getPropertyValue('--sec-color'));
+
+  document.getElementById('panelTitle').textContent = sec.icon+' '+sec.title;
+  document.getElementById('panelSub').textContent = `${sec.items.length}語 — クリックで学習済みチェック`;
+
+  const body = document.getElementById('panelBody');
+
+  // Scroll clicked item to top & highlight
+  body.innerHTML = sec.items.map(item=>{
+    const isDone = done.has(item.id);
+    const isActive = item.id === clickedItem.id;
+    return `<div class="def-item${isActive?' def-active':''}" id="def-${item.id}" style="${isActive?'background:color-mix(in srgb,var(--panel-color,#6366f1) 8%,transparent);border-radius:8px;padding:12px 8px;margin:-2px -8px;':''}">
+      <div class="def-name" style="${isDone?'text-decoration:line-through;opacity:.5':''}">
+        <span style="cursor:pointer;user-select:none" onclick="toggleItem('${item.id}','${sec.id}')">${isDone?'✅ ':'☐ '}${item.n}</span>
+      </div>
+      <div class="def-txt">${item.d}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('panelActions').style.display='flex';
+
+  // Scroll active item into view
+  setTimeout(()=>{
+    const el = document.getElementById('def-'+clickedItem.id);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  },50);
+
+  // Buttons
+  document.getElementById('btnMarkAll').onclick = ()=>markAllSection(sec);
+  document.getElementById('btnClear').onclick = ()=>clearSection(sec);
+}
+
+function toggleItem(id, secId){
+  if(done.has(id)) done.delete(id);
+  else done.add(id);
+  save();
+  updateProgress();
+
+  const sec = SECTIONS.find(s=>s.id===secId);
+  if(sec){
+    updateCount(sec);
+    // Update badge
+    const badge = document.querySelector(`.badge[data-id="${id}"]`);
+    if(badge){
+      badge.classList.toggle('done', done.has(id));
+    }
+    // Update panel text
+    const nameEl = document.querySelector(`#def-${id} .def-name span`);
+    if(nameEl){
+      const item = sec.items.find(it=>it.id===id);
+      if(item){
+        nameEl.textContent = (done.has(id)?'✅ ':'☐ ')+item.n;
+        nameEl.closest('.def-name').style.cssText = done.has(id)?'text-decoration:line-through;opacity:.5':'';
+      }
+    }
+  }
+}
+
+function markAllSection(sec){
+  sec.items.forEach(item=>done.add(item.id));
+  save();
+  updateProgress();
+  updateCount(sec);
+  sec.items.forEach(item=>{
+    const badge = document.querySelector(`.badge[data-id="${item.id}"]`);
+    if(badge) badge.classList.add('done');
+  });
+  // Refresh panel
+  if(activeSection && activeSection.id===sec.id){
+    openPanel(sec, sec.items[0], document.querySelector(`.badge[data-id="${sec.items[0].id}"]`)||document.createElement('div'));
+  }
+}
+
+function clearSection(sec){
+  sec.items.forEach(item=>done.delete(item.id));
+  save();
+  updateProgress();
+  updateCount(sec);
+  sec.items.forEach(item=>{
+    const badge = document.querySelector(`.badge[data-id="${item.id}"]`);
+    if(badge) badge.classList.remove('done');
+  });
+  if(activeSection && activeSection.id===sec.id){
+    openPanel(sec, sec.items[0], document.querySelector(`.badge[data-id="${sec.items[0].id}"]`)||document.createElement('div'));
+  }
+}
+
+buildRoadmap();
+updateProgress();
+</script>
+</body>
+</html>
