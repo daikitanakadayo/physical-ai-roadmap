@@ -6,217 +6,284 @@
 <title>Physical AI ロードマップ | Open Reach Tech</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--surface3:#475569;
-  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;
-}
-body{font-family:-apple-system,'Segoe UI','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+:root{--bg:#0b1120;--surface:#1e293b;--surface2:#334155;--text:#f1f5f9;--muted:#94a3b8;--border:#334155}
+html,body{height:100%}
+body{font-family:-apple-system,'Segoe UI','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
 
-/* ─── HEADER ─── */
-header{background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);border-bottom:1px solid var(--border);padding:18px 28px;position:sticky;top:0;z-index:100}
-.hd-inner{max-width:1100px;margin:0 auto}
-h1{font-size:1.5rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hd-sub{color:var(--muted);font-size:.78rem;margin-top:3px}
-.prog-row{display:flex;align-items:center;gap:12px;margin-top:12px}
-.prog-bar{flex:1;height:5px;background:var(--surface2);border-radius:9999px;overflow:hidden}
-.prog-fill{height:100%;background:linear-gradient(90deg,#6366f1,#38bdf8);border-radius:9999px;transition:width .4s}
-.prog-txt{font-size:.73rem;color:var(--muted);white-space:nowrap;min-width:120px;text-align:right}
-
-/* ─── SEARCH ─── */
-.search-wrap{margin-top:14px;position:relative}
-#search{width:100%;padding:11px 40px 11px 40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;outline:none;transition:border-color .15s}
+/* ─ HEADER ─ */
+header{background:linear-gradient(135deg,#1e1b4b 0%,#0b1120 100%);border-bottom:1px solid var(--border);padding:11px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;z-index:30;position:relative}
+h1{font-size:1.15rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap}
+.hsub{font-size:.68rem;color:var(--muted);margin-top:2px}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:380px}
+#search{width:100%;padding:8px 34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.82rem;outline:none}
 #search:focus{border-color:#6366f1}
-.search-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem}
-.search-clear{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);cursor:pointer;font-size:1.1rem;display:none;background:none;border:none}
-.search-info{font-size:.72rem;color:var(--muted);margin-top:6px;height:14px}
+.search-ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem}
+.search-clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);cursor:pointer;background:none;border:none;display:none}
+.prog{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.prog b{color:#38bdf8}
+.hbtns{display:flex;gap:7px;margin-left:auto}
+.hbtn{font-size:.74rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .15s}
+.hbtn:hover{border-color:#6366f1;color:#818cf8}
 
-/* ─── LAYOUT ─── */
-.layout{max-width:1100px;margin:0 auto;padding:24px 20px}
+/* ─ CANVAS ─ */
+.stage{position:absolute;inset:0;top:0}
+#svg{width:100%;height:100%;cursor:grab;display:block;background:
+  radial-gradient(circle at 50% 0,rgba(99,102,241,.07),transparent 60%),var(--bg)}
+#svg.grab{cursor:grabbing}
 
-/* ─── ROADMAP ─── */
-.connector{display:flex;justify-content:center;align-items:center;height:40px;position:relative}
-.connector::before{content:'';position:absolute;left:50%;transform:translateX(-50%);width:2px;height:100%;background:linear-gradient(to bottom,var(--border),transparent)}
-.conn-label{position:relative;z-index:1;background:var(--surface2);border:1px solid var(--border);border-radius:9999px;padding:3px 10px;font-size:.7rem;color:var(--muted)}
+.edge{fill:none;stroke:#334155;stroke-width:1.3;transition:stroke .15s,stroke-width .15s}
+#svg.focus .edge{opacity:.12}
+.edge.hl{stroke:#fbbf24;stroke-width:2.2;opacity:1!important}
 
-.sec{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);transition:opacity .2s}
-.sec-hd{padding:13px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--sec-color) 8%,transparent)}
-.sec-num{font-size:.65rem;font-weight:700;color:var(--muted);background:var(--surface2);padding:2px 7px;border-radius:6px;letter-spacing:.05em}
-.sec-icon{font-size:1.1rem}
-.sec-ttl{font-size:.95rem;font-weight:700;color:var(--sec-color)}
-.sec-desc{font-size:.74rem;color:var(--muted);margin-top:2px}
-.sec-cnt{margin-left:auto;font-size:.7rem;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:9999px;white-space:nowrap}
-.sec-body{padding:14px 18px;display:flex;flex-wrap:wrap;gap:7px}
+.node{cursor:pointer}
+.node rect{fill:#1e293b;stroke:var(--c);stroke-width:1.6;transition:fill .15s,stroke-width .15s}
+.node:hover rect{fill:#273449;stroke-width:2.6}
+.node text{fill:var(--text);font-size:12px;dominant-baseline:middle;text-anchor:middle;pointer-events:none;font-weight:600}
+.node .dot{fill:var(--c)}
+.node.rich rect{stroke-dasharray:0}
+.node:not(.rich) rect{stroke-dasharray:4 3;opacity:.92}
+.node.done rect{fill:#14241b;stroke:#4ade80}
+.node.done text{fill:#86efac;text-decoration:line-through}
+.node .chk{fill:#4ade80;font-size:11px;display:none}
+.node.done .chk{display:block}
+#svg.focus .node{opacity:.18}
+#svg.focus .node.hl{opacity:1}
+.node.hl rect{stroke-width:2.8}
+.node.pulse rect{animation:pulse 1s ease 2}
+@keyframes pulse{0%,100%{stroke-width:1.6}50%{stroke-width:5;fill:#3b4a63}}
 
-/* ─── TERM BADGE ─── */
-.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;font-size:.78rem;cursor:pointer;border:1px solid transparent;background:var(--surface2);color:var(--text);transition:all .15s;user-select:none}
-.badge:hover{border-color:var(--sec-color);color:var(--sec-color);transform:translateY(-1px)}
-.badge.done{opacity:.45}
-.badge.done .bname{text-decoration:line-through}
-.badge.rich{box-shadow:inset 3px 0 0 var(--sec-color)}
-.badge.hide{display:none}
-.badge.match{border-color:#facc15;background:color-mix(in srgb,#facc15 18%,transparent);color:#fde68a}
-.chk{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;transition:all .15s;color:var(--muted)}
-.badge:hover .chk{border-color:var(--sec-color)}
-.badge.done .chk{background:#4ade80;border-color:#4ade80;color:#0f172a}
-.chk::after{content:'✓';opacity:0}
-.badge.done .chk::after{opacity:1}
-.arrow{font-size:.75rem;color:var(--muted);opacity:0;transition:opacity .15s}
-.badge:hover .arrow{opacity:1;color:var(--sec-color)}
+/* ─ TOOLTIP ─ */
+#tip{position:absolute;pointer-events:none;background:#0f172a;border:1px solid var(--border);border-radius:9px;padding:9px 12px;max-width:280px;font-size:.76rem;line-height:1.55;color:#e2e8f0;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .12s;z-index:40}
+#tip b{color:#fff;display:block;margin-bottom:3px;font-size:.82rem}
+#tip .tip-sec{color:var(--muted);font-size:.68rem;margin-top:5px}
 
-/* ─── COLORS ─── */
-.c-indigo{--sec-color:#818cf8}.c-blue{--sec-color:#38bdf8}.c-green{--sec-color:#4ade80}
-.c-teal{--sec-color:#2dd4bf}.c-orange{--sec-color:#fb923c}.c-red{--sec-color:#f87171}
-.c-rose{--sec-color:#fb7185}.c-purple{--sec-color:#c084fc}.c-yellow{--sec-color:#facc15}
-.c-pink{--sec-color:#f472b6}.c-amber{--sec-color:#f59e0b}.c-slate{--sec-color:#94a3b8}
+/* ─ ZOOM CONTROLS ─ */
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:20}
+.zoom button{width:38px;height:38px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:1.1rem;cursor:pointer;transition:all .15s}
+.zoom button:hover{border-color:#6366f1;color:#818cf8}
 
-.legend{font-size:.72rem;color:var(--muted);margin-bottom:16px;display:flex;gap:16px;flex-wrap:wrap}
-.legend b{color:var(--text)}
-.no-result{text-align:center;padding:50px 20px;color:var(--muted);display:none}
+/* ─ LEGEND ─ */
+.legend{position:absolute;left:16px;bottom:16px;z-index:20;background:rgba(15,23,42,.85);border:1px solid var(--border);border-radius:10px;padding:10px 12px;max-width:230px;backdrop-filter:blur(4px)}
+.legend-ttl{font-size:.7rem;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between;cursor:pointer}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 9px}
+.lg{display:flex;align-items:center;gap:5px;font-size:.66rem;color:#cbd5e1}
+.lg i{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.legend.min .legend-grid{display:none}
+
+/* ─ HINT ─ */
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:20;background:rgba(15,23,42,.8);border:1px solid var(--border);border-radius:9px;padding:6px 14px;font-size:.72rem;color:var(--muted);backdrop-filter:blur(4px)}
+.hint b{color:#818cf8}
+@media(max-width:640px){.hint{display:none}.legend{display:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="hd-inner">
+  <div>
     <h1>🤖 Physical AI ロードマップ</h1>
-    <div class="hd-sub">Open Reach Tech 用語集 — <span id="secCount">12</span>ステージ・<span id="totalCount">246</span>語</div>
-    <div class="search-wrap">
-      <span class="search-ic">🔍</span>
-      <input id="search" type="text" placeholder="用語を検索（例: PPO、トルク、ドメインランダム化…）  「/」キーでも検索" autocomplete="off">
-      <button class="search-clear" id="searchClear">✕</button>
-    </div>
-    <div class="search-info" id="searchInfo"></div>
-    <div class="prog-row">
-      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
-      <div class="prog-txt" id="progTxt">0 / 246 語学習済み</div>
-    </div>
+    <div class="hsub">前提が分かると次が分かる ─ 依存関係マップ（全<span id="tc">246</span>語）</div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-ic">🔍</span>
+    <input id="search" placeholder="用語を検索してジャンプ…" autocomplete="off">
+    <button class="search-clear" id="sclear">✕</button>
+  </div>
+  <div class="prog"><b id="pdone">0</b> / <span id="ptot">246</span> 語学習済み</div>
+  <div class="hbtns">
+    <button class="hbtn" id="fitBtn">⤢ 全体表示</button>
+    <a class="hbtn" href="list.html">📋 リスト表示</a>
   </div>
 </header>
 
-<div class="layout">
-  <div class="legend">
-    <span>📌 <b>バッジをクリック</b>＝詳しい解説ページへ</span>
-    <span>⭕ <b>左の丸をクリック</b>＝学習済みチェック</span>
-    <span>┃ <b>左に線のある語</b>＝解説充実済み</span>
+<div class="stage">
+  <svg id="svg"><g id="vp"></g></svg>
+  <div id="tip"></div>
+  <div class="hint">💡 <b>ドラッグ</b>で移動 ・ <b>ホイール</b>で拡大縮小 ・ <b>クリック</b>で解説ページ</div>
+  <div class="zoom">
+    <button id="zin">＋</button>
+    <button id="zout">－</button>
+    <button id="zfit" title="全体表示">⤢</button>
   </div>
-  <div class="roadmap" id="roadmap"></div>
-  <div class="no-result" id="noResult">該当する用語が見つかりませんでした</div>
+  <div class="legend" id="legend">
+    <div class="legend-ttl" id="legToggle"><span>カテゴリ凡例</span><span>▾</span></div>
+    <div class="legend-grid" id="legGrid"></div>
+  </div>
 </div>
 
 <script src="terms.js"></script>
+<script src="graph.js"></script>
 <script src="details.js"></script>
 <script>
-const TOTAL = SECTIONS.reduce((a,s)=>a+s.items.length,0);
-const KEY = 'physai_done';
-let done = new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
+const COLORS={indigo:'#818cf8',blue:'#38bdf8',green:'#4ade80',teal:'#2dd4bf',orange:'#fb923c',red:'#f87171',rose:'#fb7185',purple:'#c084fc',yellow:'#facc15',pink:'#f472b6',amber:'#f59e0b',slate:'#94a3b8'};
+const DEPS=window.DEPS;
+const hasDetail=id=>typeof DETAILS!=='undefined'&&DETAILS[id];
+
+// 全ノード（カテゴリ情報付き）
+const NODES=[]; const byId={};
+SECTIONS.forEach((s,si)=>s.items.forEach(it=>{const n={...it,sec:si,secTitle:s.title,color:s.color,icon:s.icon};NODES.push(n);byId[it.id]=n;}));
+
+// 進捗
+const KEY='physai_done';
+let done=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
 function save(){localStorage.setItem(KEY,JSON.stringify([...done]))}
+document.getElementById('tc').textContent=NODES.length;
+document.getElementById('ptot').textContent=NODES.length;
+function updProg(){document.getElementById('pdone').textContent=done.size;}
 
-document.getElementById('totalCount').textContent = TOTAL;
-document.getElementById('secCount').textContent = SECTIONS.length;
+// ─── レイヤー計算（最長経路）：前提が全て自分より左に来る ───
+const layer={};
+function L(id){
+  if(layer[id]!=null)return layer[id];
+  const ds=DEPS[id]||[];
+  const m=ds.length?Math.max(...ds.map(d=>L(d)+1)):0;
+  layer[id]=m;return m;
+}
+NODES.forEach(n=>L(n.id));
+const maxL=Math.max(...NODES.map(n=>layer[n.id]));
+const layers={};
+NODES.forEach(n=>{(layers[layer[n.id]]=layers[layer[n.id]]||[]).push(n);});
+// 各レイヤー内：カテゴリ順→名前順で整列（色のまとまり＆交差低減）
+for(const l in layers)layers[l].sort((a,b)=>a.sec-b.sec||a.n.localeCompare(b.n,'ja'));
 
-function updateProgress(){
-  const pct = Math.round(done.size/TOTAL*100);
-  document.getElementById('progFill').style.width = pct+'%';
-  document.getElementById('progTxt').textContent = done.size+' / '+TOTAL+' 語学習済み（'+pct+'%）';
+// ─── 座標決定 ───
+const H=34, ROW=48, COLGAP=86;
+const nw=n=>Math.max(74,Math.min(234,n.n.length*12.5+26));
+const colX={}; let cx=0;
+for(let l=0;l<=maxL;l++){colX[l]=cx;const mw=Math.max(...layers[l].map(nw));cx+=mw+COLGAP;}
+const pos={};
+for(let l=0;l<=maxL;l++){
+  const arr=layers[l];
+  arr.forEach((n,i)=>{const y=(i-(arr.length-1)/2)*ROW;pos[n.id]={x:colX[l],y,w:nw(n),h:H};});
 }
 
-const connLabels = ['基礎','構造理解','センシング','学習環境','コアアルゴリズム','応用技術','実装・評価','先端AI','ハードウェア','実機展開','産業応用'];
-
-function buildRoadmap(){
-  const root = document.getElementById('roadmap');
-  SECTIONS.forEach((sec,i)=>{
-    if(i>0){
-      const conn = document.createElement('div');
-      conn.className='connector';
-      conn.innerHTML=`<span class="conn-label">${connLabels[i-1]||'→'}</span>`;
-      root.appendChild(conn);
-    }
-    const card = document.createElement('div');
-    card.className=`sec c-${sec.color}`;
-    card.id='sec-'+sec.id;
-    card.innerHTML=`
-      <div class="sec-hd">
-        <span class="sec-num">${sec.num}</span>
-        <span class="sec-icon">${sec.icon}</span>
-        <div><div class="sec-ttl">${sec.title}</div><div class="sec-desc">${sec.desc}</div></div>
-        <span class="sec-cnt" id="cnt-${sec.id}">0 / ${sec.items.length}</span>
-      </div>`;
-    const body = document.createElement('div');
-    body.className='sec-body';
-    sec.items.forEach(item=>{
-      const hasDetail = typeof DETAILS!=='undefined' && DETAILS[item.id];
-      const badge = document.createElement('div');
-      badge.className='badge'+(done.has(item.id)?' done':'')+(hasDetail?' rich':'');
-      badge.dataset.id=item.id;
-      badge.dataset.name=item.n;
-      badge.innerHTML=`<div class="chk" title="学習済みにする"></div><span class="bname">${item.n}</span><span class="arrow">›</span>`;
-      badge.querySelector('.chk').addEventListener('click',e=>{
-        e.stopPropagation();
-        toggleDone(item.id,sec);
-      });
-      badge.addEventListener('click',()=>{
-        location.href='term.html?id='+encodeURIComponent(item.id);
-      });
-      body.appendChild(badge);
-    });
-    card.appendChild(body);
-    root.appendChild(card);
-    updateCount(sec);
+// ─── SVG描画 ───
+const SVGNS='http://www.w3.org/2000/svg';
+const vp=document.getElementById('vp');
+let edgeHtml='', nodeHtml='';
+// エッジ（前提→自分）
+NODES.forEach(n=>{
+  (DEPS[n.id]||[]).forEach(p=>{
+    if(!pos[p])return;
+    const a=pos[p], b=pos[n.id];
+    const sx=a.x+a.w, sy=a.y+a.h/2, tx=b.x, ty=b.y+b.h/2;
+    const cp=(sx+tx)/2;
+    edgeHtml+=`<path class="edge" data-a="${p}" data-b="${n.id}" d="M${sx} ${sy} C${cp} ${sy} ${cp} ${ty} ${tx} ${ty}"/>`;
   });
-}
+});
+// ノード
+NODES.forEach(n=>{
+  const p=pos[n.id], c=COLORS[n.color]||'#818cf8';
+  nodeHtml+=`<g class="node ${hasDetail(n.id)?'rich':''} ${done.has(n.id)?'done':''}" data-id="${n.id}" transform="translate(${p.x},${p.y})" style="--c:${c}">
+    <rect width="${p.w}" height="${p.h}" rx="8"/>
+    <circle class="dot" cx="9" cy="${p.h/2}" r="3"/>
+    <text x="${p.w/2+4}" y="${p.h/2+1}">${esc(n.n.length>15?n.n.slice(0,14)+'…':n.n)}</text>
+    <text class="chk" x="${p.w-9}" y="${p.h/2+1}">✓</text>
+  </g>`;
+});
+vp.innerHTML=edgeHtml+nodeHtml;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
-function toggleDone(id,sec){
-  if(done.has(id)) done.delete(id); else done.add(id);
-  save(); updateProgress(); updateCount(sec);
-  const b=document.querySelector(`.badge[data-id="${id}"]`);
-  if(b) b.classList.toggle('done',done.has(id));
+// ─── パン & ズーム ───
+const svg=document.getElementById('svg');
+let s=1,tx=0,ty=0;
+function apply(){vp.setAttribute('transform',`translate(${tx} ${ty}) scale(${s})`);}
+function bbox(){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  NODES.forEach(n=>{const p=pos[n.id];x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x+p.w);y1=Math.max(y1,p.y+p.h);});
+  return{x0,y0,x1,y1};
 }
-
-function updateCount(sec){
-  const el=document.getElementById('cnt-'+sec.id);
-  if(!el)return;
-  const n=sec.items.filter(it=>done.has(it.id)).length;
-  el.textContent=n+' / '+sec.items.length;
+function fit(){
+  const b=bbox(),r=svg.getBoundingClientRect();
+  const bw=b.x1-b.x0,bh=b.y1-b.y0;
+  s=Math.min(r.width/bw,r.height/bh)*0.9;
+  s=Math.max(.08,Math.min(s,1.4));
+  tx=r.width/2-(b.x0+bw/2)*s;
+  ty=r.height/2-(b.y0+bh/2)*s;
+  apply();
 }
+svg.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=svg.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const f=e.deltaY<0?1.12:1/1.12, ns=Math.max(.08,Math.min(s*f,3));
+  tx=px-(px-tx)*(ns/s);ty=py-(py-ty)*(ns/s);s=ns;apply();
+},{passive:false});
+let drag=null,didDrag=false;
+svg.addEventListener('mousedown',e=>{
+  didDrag=false;
+  drag={x:e.clientX,y:e.clientY,tx,ty,onNode:!!e.target.closest('.node')};
+});
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>4)didDrag=true;
+  if(didDrag){tx=drag.tx+dx;ty=drag.ty+dy;apply();svg.classList.add('grab');}
+});
+window.addEventListener('mouseup',()=>{drag=null;svg.classList.remove('grab');});
+document.getElementById('zin').onclick=()=>zoomBtn(1.25);
+document.getElementById('zout').onclick=()=>zoomBtn(.8);
+document.getElementById('zfit').onclick=fit;
+document.getElementById('fitBtn').onclick=fit;
+function zoomBtn(f){const r=svg.getBoundingClientRect(),px=r.width/2,py=r.height/2,ns=Math.max(.08,Math.min(s*f,3));tx=px-(px-tx)*(ns/s);ty=py-(py-ty)*(ns/s);s=ns;apply();}
 
-/* ─── 検索 ─── */
-const search=document.getElementById('search');
-const searchClear=document.getElementById('searchClear');
-const searchInfo=document.getElementById('searchInfo');
-function runSearch(){
-  const q=search.value.trim().toLowerCase();
-  searchClear.style.display=q?'block':'none';
-  const badges=document.querySelectorAll('.badge');
-  let hits=0;
-  badges.forEach(b=>{
-    const name=b.dataset.name.toLowerCase();
-    const id=b.dataset.id.toLowerCase();
-    const match = q && (name.includes(q)||id.includes(q));
-    b.classList.toggle('match',!!match);
-    if(q){
-      b.classList.toggle('hide',!match);
-      if(match)hits++;
-    }else{
-      b.classList.remove('hide');
-    }
+// ─── ホバー：ハイライト＆ツールチップ ───
+const tip=document.getElementById('tip');
+svg.addEventListener('mouseover',e=>{
+  const g=e.target.closest('.node');if(!g)return;
+  const id=g.dataset.id,n=byId[id];
+  svg.classList.add('focus');g.classList.add('hl');
+  document.querySelectorAll(`.edge[data-a="${id}"],.edge[data-b="${id}"]`).forEach(ed=>{
+    ed.classList.add('hl');
+    const other=ed.dataset.a===id?ed.dataset.b:ed.dataset.a;
+    const og=document.querySelector(`.node[data-id="${other}"]`);if(og)og.classList.add('hl');
   });
-  document.querySelectorAll('.sec').forEach(card=>{
-    const visible=card.querySelectorAll('.badge:not(.hide)').length;
-    card.style.display=(q&&visible===0)?'none':'';
-  });
-  document.querySelectorAll('.connector').forEach(c=>c.style.display=q?'none':'');
-  document.getElementById('noResult').style.display=(q&&hits===0)?'block':'none';
-  searchInfo.textContent=q?`「${search.value}」に一致：${hits} 件`:'';
-}
-search.addEventListener('input',runSearch);
-searchClear.addEventListener('click',()=>{search.value='';runSearch();search.focus();});
-document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus();}
-  if(e.key==='Escape'){search.value='';runSearch();search.blur();}
+  tip.innerHTML=`<b>${n.n}</b>${n.d}<div class="tip-sec">${n.icon} ${n.secTitle}</div>`;
+  tip.style.opacity='1';
+});
+svg.addEventListener('mousemove',e=>{
+  if(tip.style.opacity!=='1')return;
+  const r=svg.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;
+  if(x+290>r.width)x=e.clientX-r.left-290;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+});
+svg.addEventListener('mouseout',e=>{
+  const g=e.target.closest('.node');if(!g)return;
+  svg.classList.remove('focus');
+  document.querySelectorAll('.hl').forEach(el=>el.classList.remove('hl'));
+  tip.style.opacity='0';
 });
 
-buildRoadmap();
-updateProgress();
+// ─── クリック：解説ページへ ───
+svg.addEventListener('click',e=>{
+  const g=e.target.closest('.node');if(!g||didDrag)return;
+  location.href='term.html?id='+encodeURIComponent(g.dataset.id);
+});
+
+// ─── 検索：一致ノードへジャンプ ───
+const search=document.getElementById('search'),sclear=document.getElementById('sclear');
+function jump(q){
+  q=q.trim().toLowerCase();if(!q)return;
+  const hit=NODES.find(n=>n.n.toLowerCase().includes(q)||n.id.toLowerCase().includes(q));
+  if(!hit)return;
+  const p=pos[hit.id],r=svg.getBoundingClientRect();
+  s=Math.max(s,.9);
+  tx=r.width/2-(p.x+p.w/2)*s;ty=r.height/2-(p.y+p.h/2)*s;apply();
+  const g=document.querySelector(`.node[data-id="${hit.id}"]`);
+  document.querySelectorAll('.pulse').forEach(el=>el.classList.remove('pulse'));
+  if(g){g.classList.add('pulse');setTimeout(()=>g.classList.remove('pulse'),2100);}
+}
+search.addEventListener('input',()=>{sclear.style.display=search.value?'block':'none';});
+search.addEventListener('keydown',e=>{if(e.key==='Enter')jump(search.value);});
+sclear.onclick=()=>{search.value='';sclear.style.display='none';search.focus();};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus();}});
+
+// 凡例
+const legGrid=document.getElementById('legGrid');
+SECTIONS.forEach(sx=>{legGrid.innerHTML+=`<div class="lg"><i style="background:${COLORS[sx.color]}"></i>${sx.title.length>9?sx.title.slice(0,8)+'…':sx.title}</div>`;});
+document.getElementById('legToggle').onclick=()=>document.getElementById('legend').classList.toggle('min');
+
+updProg();
+fit();
+window.addEventListener('resize',fit);
 </script>
 </body>
 </html>

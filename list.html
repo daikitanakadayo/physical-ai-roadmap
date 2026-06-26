@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physical AI ロードマップ | Open Reach Tech</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--surface3:#475569;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;
+}
+body{font-family:-apple-system,'Segoe UI','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ─── HEADER ─── */
+header{background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);border-bottom:1px solid var(--border);padding:18px 28px;position:sticky;top:0;z-index:100}
+.hd-inner{max-width:1100px;margin:0 auto}
+h1{font-size:1.5rem;font-weight:800;background:linear-gradient(90deg,#818cf8,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hd-sub{color:var(--muted);font-size:.78rem;margin-top:3px}
+.prog-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.prog-bar{flex:1;height:5px;background:var(--surface2);border-radius:9999px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#6366f1,#38bdf8);border-radius:9999px;transition:width .4s}
+.prog-txt{font-size:.73rem;color:var(--muted);white-space:nowrap;min-width:120px;text-align:right}
+
+/* ─── SEARCH ─── */
+.search-wrap{margin-top:14px;position:relative}
+#search{width:100%;padding:11px 40px 11px 40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;outline:none;transition:border-color .15s}
+#search:focus{border-color:#6366f1}
+.search-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem}
+.search-clear{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);cursor:pointer;font-size:1.1rem;display:none;background:none;border:none}
+.search-info{font-size:.72rem;color:var(--muted);margin-top:6px;height:14px}
+
+/* ─── LAYOUT ─── */
+.layout{max-width:1100px;margin:0 auto;padding:24px 20px}
+
+/* ─── ROADMAP ─── */
+.connector{display:flex;justify-content:center;align-items:center;height:40px;position:relative}
+.connector::before{content:'';position:absolute;left:50%;transform:translateX(-50%);width:2px;height:100%;background:linear-gradient(to bottom,var(--border),transparent)}
+.conn-label{position:relative;z-index:1;background:var(--surface2);border:1px solid var(--border);border-radius:9999px;padding:3px 10px;font-size:.7rem;color:var(--muted)}
+
+.sec{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);transition:opacity .2s}
+.sec-hd{padding:13px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--sec-color) 8%,transparent)}
+.sec-num{font-size:.65rem;font-weight:700;color:var(--muted);background:var(--surface2);padding:2px 7px;border-radius:6px;letter-spacing:.05em}
+.sec-icon{font-size:1.1rem}
+.sec-ttl{font-size:.95rem;font-weight:700;color:var(--sec-color)}
+.sec-desc{font-size:.74rem;color:var(--muted);margin-top:2px}
+.sec-cnt{margin-left:auto;font-size:.7rem;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:9999px;white-space:nowrap}
+.sec-body{padding:14px 18px;display:flex;flex-wrap:wrap;gap:7px}
+
+/* ─── TERM BADGE ─── */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;font-size:.78rem;cursor:pointer;border:1px solid transparent;background:var(--surface2);color:var(--text);transition:all .15s;user-select:none}
+.badge:hover{border-color:var(--sec-color);color:var(--sec-color);transform:translateY(-1px)}
+.badge.done{opacity:.45}
+.badge.done .bname{text-decoration:line-through}
+.badge.rich{box-shadow:inset 3px 0 0 var(--sec-color)}
+.badge.hide{display:none}
+.badge.match{border-color:#facc15;background:color-mix(in srgb,#facc15 18%,transparent);color:#fde68a}
+.chk{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:.6rem;flex-shrink:0;transition:all .15s;color:var(--muted)}
+.badge:hover .chk{border-color:var(--sec-color)}
+.badge.done .chk{background:#4ade80;border-color:#4ade80;color:#0f172a}
+.chk::after{content:'✓';opacity:0}
+.badge.done .chk::after{opacity:1}
+.arrow{font-size:.75rem;color:var(--muted);opacity:0;transition:opacity .15s}
+.badge:hover .arrow{opacity:1;color:var(--sec-color)}
+
+/* ─── COLORS ─── */
+.c-indigo{--sec-color:#818cf8}.c-blue{--sec-color:#38bdf8}.c-green{--sec-color:#4ade80}
+.c-teal{--sec-color:#2dd4bf}.c-orange{--sec-color:#fb923c}.c-red{--sec-color:#f87171}
+.c-rose{--sec-color:#fb7185}.c-purple{--sec-color:#c084fc}.c-yellow{--sec-color:#facc15}
+.c-pink{--sec-color:#f472b6}.c-amber{--sec-color:#f59e0b}.c-slate{--sec-color:#94a3b8}
+
+.legend{font-size:.72rem;color:var(--muted);margin-bottom:16px;display:flex;gap:16px;flex-wrap:wrap}
+.legend b{color:var(--text)}
+.no-result{text-align:center;padding:50px 20px;color:var(--muted);display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-inner">
+    <h1>🤖 Physical AI ロードマップ</h1>
+    <div class="hd-sub">Open Reach Tech 用語集 — <span id="secCount">12</span>ステージ・<span id="totalCount">246</span>語　|　<a href="index.html" style="color:#818cf8;text-decoration:none">🗺 マップ表示に切替</a></div>
+    <div class="search-wrap">
+      <span class="search-ic">🔍</span>
+      <input id="search" type="text" placeholder="用語を検索（例: PPO、トルク、ドメインランダム化…）  「/」キーでも検索" autocomplete="off">
+      <button class="search-clear" id="searchClear">✕</button>
+    </div>
+    <div class="search-info" id="searchInfo"></div>
+    <div class="prog-row">
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <div class="prog-txt" id="progTxt">0 / 246 語学習済み</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="legend">
+    <span>📌 <b>バッジをクリック</b>＝詳しい解説ページへ</span>
+    <span>⭕ <b>左の丸をクリック</b>＝学習済みチェック</span>
+    <span>┃ <b>左に線のある語</b>＝解説充実済み</span>
+  </div>
+  <div class="roadmap" id="roadmap"></div>
+  <div class="no-result" id="noResult">該当する用語が見つかりませんでした</div>
+</div>
+
+<script src="terms.js"></script>
+<script src="details.js"></script>
+<script>
+const TOTAL = SECTIONS.reduce((a,s)=>a+s.items.length,0);
+const KEY = 'physai_done';
+let done = new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));
+function save(){localStorage.setItem(KEY,JSON.stringify([...done]))}
+
+document.getElementById('totalCount').textContent = TOTAL;
+document.getElementById('secCount').textContent = SECTIONS.length;
+
+function updateProgress(){
+  const pct = Math.round(done.size/TOTAL*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progTxt').textContent = done.size+' / '+TOTAL+' 語学習済み（'+pct+'%）';
+}
+
+const connLabels = ['基礎','構造理解','センシング','学習環境','コアアルゴリズム','応用技術','実装・評価','先端AI','ハードウェア','実機展開','産業応用'];
+
+function buildRoadmap(){
+  const root = document.getElementById('roadmap');
+  SECTIONS.forEach((sec,i)=>{
+    if(i>0){
+      const conn = document.createElement('div');
+      conn.className='connector';
+      conn.innerHTML=`<span class="conn-label">${connLabels[i-1]||'→'}</span>`;
+      root.appendChild(conn);
+    }
+    const card = document.createElement('div');
+    card.className=`sec c-${sec.color}`;
+    card.id='sec-'+sec.id;
+    card.innerHTML=`
+      <div class="sec-hd">
+        <span class="sec-num">${sec.num}</span>
+        <span class="sec-icon">${sec.icon}</span>
+        <div><div class="sec-ttl">${sec.title}</div><div class="sec-desc">${sec.desc}</div></div>
+        <span class="sec-cnt" id="cnt-${sec.id}">0 / ${sec.items.length}</span>
+      </div>`;
+    const body = document.createElement('div');
+    body.className='sec-body';
+    sec.items.forEach(item=>{
+      const hasDetail = typeof DETAILS!=='undefined' && DETAILS[item.id];
+      const badge = document.createElement('div');
+      badge.className='badge'+(done.has(item.id)?' done':'')+(hasDetail?' rich':'');
+      badge.dataset.id=item.id;
+      badge.dataset.name=item.n;
+      badge.innerHTML=`<div class="chk" title="学習済みにする"></div><span class="bname">${item.n}</span><span class="arrow">›</span>`;
+      badge.querySelector('.chk').addEventListener('click',e=>{
+        e.stopPropagation();
+        toggleDone(item.id,sec);
+      });
+      badge.addEventListener('click',()=>{
+        location.href='term.html?id='+encodeURIComponent(item.id);
+      });
+      body.appendChild(badge);
+    });
+    card.appendChild(body);
+    root.appendChild(card);
+    updateCount(sec);
+  });
+}
+
+function toggleDone(id,sec){
+  if(done.has(id)) done.delete(id); else done.add(id);
+  save(); updateProgress(); updateCount(sec);
+  const b=document.querySelector(`.badge[data-id="${id}"]`);
+  if(b) b.classList.toggle('done',done.has(id));
+}
+
+function updateCount(sec){
+  const el=document.getElementById('cnt-'+sec.id);
+  if(!el)return;
+  const n=sec.items.filter(it=>done.has(it.id)).length;
+  el.textContent=n+' / '+sec.items.length;
+}
+
+/* ─── 検索 ─── */
+const search=document.getElementById('search');
+const searchClear=document.getElementById('searchClear');
+const searchInfo=document.getElementById('searchInfo');
+function runSearch(){
+  const q=search.value.trim().toLowerCase();
+  searchClear.style.display=q?'block':'none';
+  const badges=document.querySelectorAll('.badge');
+  let hits=0;
+  badges.forEach(b=>{
+    const name=b.dataset.name.toLowerCase();
+    const id=b.dataset.id.toLowerCase();
+    const match = q && (name.includes(q)||id.includes(q));
+    b.classList.toggle('match',!!match);
+    if(q){
+      b.classList.toggle('hide',!match);
+      if(match)hits++;
+    }else{
+      b.classList.remove('hide');
+    }
+  });
+  document.querySelectorAll('.sec').forEach(card=>{
+    const visible=card.querySelectorAll('.badge:not(.hide)').length;
+    card.style.display=(q&&visible===0)?'none':'';
+  });
+  document.querySelectorAll('.connector').forEach(c=>c.style.display=q?'none':'');
+  document.getElementById('noResult').style.display=(q&&hits===0)?'block':'none';
+  searchInfo.textContent=q?`「${search.value}」に一致：${hits} 件`:'';
+}
+search.addEventListener('input',runSearch);
+searchClear.addEventListener('click',()=>{search.value='';runSearch();search.focus();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus();}
+  if(e.key==='Escape'){search.value='';runSearch();search.blur();}
+});
+
+buildRoadmap();
+updateProgress();
+</script>
+</body>
+</html>
